@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABD is browsing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #E0E5EC;
+      --surface: #E0E5EC;
+      --shadow-light: #FFFFFF;
+      --shadow-dark: #A3B1C6;
+      --text-primary: #2D3748;
+      --text-secondary: #718096;
+      --accent: #6366F1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --shadow-outset: 8px 8px 16px #A3B1C6, -8px -8px 16px #FFFFFF;
+      --shadow-inset: inset 4px 4px 8px #A3B1C6, inset -4px -4px 8px #FFFFFF;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1B26;
+      --surface: #24283B;
+      --shadow-light: #2F3347;
+      --shadow-dark: #0D0E12;
+      --text-primary: #E0E5EC;
+      --text-secondary: #A0AEC0;
+      --accent: #818CF8;
+      --accent-glow: rgba(129, 140, 248, 0.4);
+      --shadow-outset: 8px 8px 16px #0D0E12, -8px -8px 16px #2F3347;
+      --shadow-inset: inset 4px 4px 8px #0D0E12, inset -4px -4px 8px #2F3347;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text-primary);
+      transition: background 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+
+    .theme-toggle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      box-shadow: var(--shadow-outset);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+    }
+
+    .theme-toggle:active {
+      box-shadow: var(--shadow-inset);
+    }
+
+    .theme-toggle svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--accent);
+      transition: transform 0.4s ease;
+    }
+
+    [data-theme="dark"] .theme-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .title-section {
+      text-align: center;
+      flex: 1;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.5rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--text-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: underline-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes underline-pulse {
+      0%, 100% { opacity: 0.5; width: 60px; }
+      50% { opacity: 1; width: 100px; }
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+    }
+
+    .header-spacer {
+      width: 56px;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 1.5rem;
+      padding: 1rem 0;
+      flex: 1;
+      align-content: start;
+    }
+
+    .link-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-outset);
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: var(--text-primary);
+      min-height: 100px;
+      position: relative;
+    }
+
+    .link-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: var(--shadow-outset), 0 0 20px var(--accent-glow);
+    }
+
+    .link-card:active {
+      box-shadow: var(--shadow-inset);
+      transform: translateY(0) scale(0.98);
+    }
+
+    .link-card .favicon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: transparent;
+    }
+
+    .link-card .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      max-width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+
+    .link-card .edit-btn, .link-card .delete-btn {
+      position: absolute;
+      top: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      box-shadow: var(--shadow-outset);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .link-card .edit-btn {
+      right: 4px;
+    }
+
+    .link-card .delete-btn {
+      left: 4px;
+    }
+
+    .link-card:hover .edit-btn,
+    .link-card:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .link-card .edit-btn svg,
+    .link-card .delete-btn svg {
+      width: 10px;
+      height: 10px;
+      fill: var(--text-secondary);
+    }
+
+    .add-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      box-shadow: var(--shadow-outset);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: var(--shadow-outset), 0 0 0 0 var(--accent-glow); }
+      50% { box-shadow: var(--shadow-outset), 0 0 20px 5px var(--accent-glow); }
+    }
+
+    .add-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .add-btn:active {
+      box-shadow: var(--shadow-inset);
+      transform: scale(0.95);
+    }
+
+    .add-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--accent);
+      transition: transform 0.3s ease;
+    }
+
+    .add-btn:hover svg {
+      transform: rotate(90deg);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: var(--shadow-outset);
+      transform: scale(0.8) translateY(20px);
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow-inset);
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      box-shadow: var(--shadow-inset), 0 0 0 2px var(--accent);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-btn.primary {
+      background: var(--surface);
+      box-shadow: var(--shadow-outset);
+      color: var(--accent);
+    }
+
+    .modal-btn.primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .modal-btn.primary:active {
+      box-shadow: var(--shadow-inset);
+    }
+
+    .modal-btn.secondary {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .modal-btn.secondary:hover {
+      color: var(--text-primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    .context-menu {
+      position: fixed;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0.5rem;
+      box-shadow: var(--shadow-outset);
+      z-index: 200;
+      display: none;
+    }
+
+    .context-menu.active {
+      display: block;
+    }
+
+    .context-menu button {
+      width: 100%;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .context-menu button:hover {
+      background: var(--bg);
+    }
+
+    .context-menu button.delete {
+      color: #EF4444;
+    }
+
+    @media (max-width: 640px) {
+      .links-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .add-btn {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 56px;
+        height: 56px;
+      }
+      
+      header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .header-spacer {
+        display: none;
+      }
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .links-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 1025px) {
+      .links-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM12.75 18a.75.75 0 00-1.5 0v2.25a.75.75 0 001.5 0v-2.25zM5.672 18.104a.75.75 0 101.06 1.06l1.59-1.591a.75.75 0 10-1.061-1.06l-1.59 1.591zM21.25 12a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0v-2.25a.75.75 0 01.75-.75zM4.78 17.21a.75.75 0 001.06-1.06l-1.59-1.59a.75.75 0 10-1.061 1.06l1.59 1.59zM2.25 12a.75.75 0 01.75-.75h2.25a.75.75 0 010 1.5H3a.75.75 0 01-.75-.75z"/>
+        </svg>
+      </button>
+      
+      <div class="title-section">
+        <h1>ABD is browsing</h1>
+        <p class="subtitle">Your personal browser start page</p>
+      </div>
+      
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="links-grid" id="linksGrid"></div>
+  </div>
+
+  <button class="add-btn" id="addBtn" aria-label="Add new link">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 5.75a.75.75 0 01.75.75v4.5h4.5a.75.75 0 010 1.5h-4.5v4.5a.75.75 0 01-1.5 0v-4.5h-4.5a.75.75 0 010-1.5h4.5v-4.5A.75.75 0 0112 5.75z"/>
+    </svg>
+  </button>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">Add New Link</h2>
+      <form id="linkForm">
+        <div class="form-group">
+          <label for="titleInput">Title</label>
+          <input type="text" id="titleInput" placeholder="e.g., Google" required>
+        </div>
+        <div class="form-group">
+          <label for="urlInput">URL</label>
+          <input type="url" id="urlInput" placeholder="https://google.com" required>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="modal-btn secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="modal-btn primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="context-menu" id="contextMenu">
+    <button id="editMenuBtn">Edit</button>
+    <button id="deleteMenuBtn" class="delete">Delete</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'abd_links';
+    const THEME_KEY = 'abd_theme';
+
+    let links = [];
+    let editingId = null;
+    let contextLinkId = null;
+
+    const defaultLinks = [
+      { id: 1, title: 'Google', url: 'https://google.com', favicon: 'https://www.google.com/s2/favicons?domain=google.com&sz=64' },
+      { id: 2, title: 'YouTube', url: 'https://youtube.com', favicon: 'https://www.google.com/s2/favicons?domain=youtube.com&sz=64' },
+      { id: 3, title: 'GitHub', url: 'https://github.com', favicon: 'https://www.google.com/s2/favicons?domain=github.com&sz=64' },
+      { id: 4, title: 'Twitter', url: 'https://twitter.com', favicon: 'https://www.google.com/s2/favicons?domain=twitter.com&sz=64' },
+      { id: 5, title: 'Gmail', url: 'https://gmail.com', favicon: 'https://www.google.com/s2/favicons?domain=gmail.com&sz=64' },
+      { id: 6, title: 'Reddit', url: 'https://reddit.com', favicon: 'https://www.google.com/s2/favicons?domain=reddit.com&sz=64' },
+      { id: 7, title: 'LinkedIn', url: 'https://linkedin.com', favicon: 'https://www.google.com/s2/favicons?domain=linkedin.com&sz=64' },
+      { id: 8, title: 'StackOverflow', url: 'https://stackoverflow.com', favicon: 'https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=64' }
+    ];
+
+    function init() {
+      loadTheme();
+      loadLinks();
+      renderLinks();
+      setupEventListeners();
+    }
+
+    function loadTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    }
+
+    function loadLinks() {
+      const savedLinks = localStorage.getItem(STORAGE_KEY);
+      if (savedLinks) {
+        links = JSON.parse(savedLinks);
+      } else {
+        links = [...defaultLinks];
+        saveLinks();
+      }
+    }
+
+    function saveLinks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    }
+
+    function getFaviconUrl(url) {
+      try {
+        const domain = new URL(url).hostname;
+        return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+      } catch {
+        return 'https://www.google.com/s2/favicons?domain=example.com&sz=64';
+      }
+    }
+
+    function renderLinks() {
+      const grid = document.getElementById('linksGrid');
+      
+      if (links.length === 0) {
+        grid.innerHTML = '<div class="empty-state">No links yet. Click + to add one!</div>';
+        return;
+      }
+
+      grid.innerHTML = links.map(link => `
+        <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="link-card" data-id="${link.id}">
+          <button class="delete-btn" onclick="event.preventDefault(); event.stopPropagation(); showDeleteMenu(event, ${link.id})" aria-label="Delete">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+          <button class="edit-btn" onclick="event.preventDefault(); event.stopPropagation(); showEditMenu(event, ${link.id})" aria-label="Edit">
+            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          </button>
+          <img src="${link.favicon}" alt="${link.title}" class="favicon" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
+          <span class="label">${link.title}</span>
+        </a>
+      `).join('');
+    }
+
+    function setupEventListeners() {
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      document.getElementById('addBtn').addEventListener('click', () => openModal());
+      document.getElementById('cancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.getElementById('linkForm').addEventListener('submit', handleSubmit);
+      document.getElementById('contextMenu').addEventListener('click', hideContextMenu);
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.context-menu') && !e.target.closest('.edit-btn') && !e.target.closest('.delete-btn')) {
+          hideContextMenu();
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem(THEME_KEY, newTheme);
+    }
+
+    function openModal(editLink = null) {
+      const modal = document.getElementById('modalOverlay');
+      const title = document.getElementById('modalTitle');
+      const titleInput = document.getElementById('titleInput');
+      const urlInput = document.getElementById('urlInput');
+
+      if (editLink) {
+        title.textContent = 'Edit Link';
+        titleInput.value = editLink.title;
+        urlInput.value = editLink.url;
+        editingId = editLink.id;
+      } else {
+        title.textContent = 'Add New Link';
+        titleInput.value = '';
+        urlInput.value = '';
+        editingId = null;
+      }
+
+      modal.classList.add('active');
+      titleInput.focus();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modalOverlay');
+      modal.classList.remove('active');
+      editingId = null;
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      
+      const titleInput = document.getElementById('titleInput');
+      const urlInput = document.getElementById('urlInput');
+      
+      const title = titleInput.value.trim();
+      let url = urlInput.value.trim();
+      
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      
+      const favicon = getFaviconUrl(url);
+      
+      if (editingId) {
+        const index = links.findIndex(l => l.id === editingId);
+        if (index !== -1) {
+          links[index] = { ...links[index], title, url, favicon };
+        }
+      } else {
+        const newId = Math.max(0, ...links.map(l => l.id)) + 1;
+        links.push({ id: newId, title, url, favicon });
+      }
+      
+      saveLinks();
+      renderLinks();
+      closeModal();
+    }
+
+    function showEditMenu(e, id) {
+      e.preventDefault();
+      e.stopPropagation();
+      const link = links.find(l => l.id === id);
+      if (link) {
+        openModal(link);
+      }
+    }
+
+    function showDeleteMenu(e, id) {
+      e.preventDefault();
+      e.stopPropagation();
+      contextLinkId = id;
+      
+      const menu = document.getElementById('contextMenu');
+      const editBtn = document.getElementById('editMenuBtn');
+      const deleteBtn = document.getElementById('deleteMenuBtn');
+      
+      editBtn.onclick = () => {
+        const link = links.find(l => l.id === contextLinkId);
+        if (link) openModal(link);
+      };
+      
+      deleteBtn.onclick = () => {
+        links = links.filter(l => l.id !== contextLinkId);
+        saveLinks();
+        renderLinks();
+      };
+      
+      menu.style.left = e.pageX + 'px';
+      menu.style.top = e.pageY + 'px';
+      menu.classList.add('active');
+    }
+
+    function hideContextMenu() {
+      document.getElementById('contextMenu').classList.remove('active');
+      contextLinkId = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
